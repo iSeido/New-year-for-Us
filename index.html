@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ورد لك</title>
+<meta name="claude:search" content="A digital flower gift: a champagne-coloured bouquet with glass-winged butterflies and an organza bow, drawn in glowing letters and on a starry black background. When it opens, a swarm of butterflies rises from below and turns into the flowers, then the bouquet turns slowly. Tap to read the next line of a short Arabic love note, with a small countdown to the new year. Also known as an ASCII flower bouquet or butterfly blossoms.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fbeee6;--soft:#c9a9a4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:400 20px/1.6 "Aref Ruqaa","Geeza Pro","Noto Naskh Arabic",serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="wait">
+<style>
+#stage{flex:1;position:relative;overflow:hidden;cursor:pointer;-webkit-mask:linear-gradient(#000 93%,#0000);mask:linear-gradient(#000 93%,#0000)}
+#v{opacity:0}
+#stage video{background:#000;position:absolute;top:0;left:50%;height:109.5%;width:auto;max-width:none;aspect-ratio:9/16;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000)}
+</style>
+<div id="stage"><video id="v" src="bouquet.mp4" muted loop playsinline preload="auto" aria-label="بوكيه ورد وفراشات يدور"></video><video id="intro" src="intro.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video></div>
+<style>
+#note{appearance:none;border:0;background:none;color:inherit;font:inherit;width:100%;padding:4px 24px 0;text-align:center;cursor:pointer;min-height:112px;display:grid;align-content:center}
+#line{font-size:clamp(27px,7.4vw,42px);line-height:1.45;font-weight:700;text-wrap:balance;transition:opacity .45s}
+#line.off{opacity:0}
+#hint,#ny{transition:opacity .8s}.wait #hint,.wait #ny{opacity:0}.stuck #hint{opacity:1}
+#note:focus-visible{outline:2px solid var(--soft);outline-offset:-6px;border-radius:14px}
+footer{text-align:center;color:var(--soft);font-size:17px;padding:2px 16px max(22px,env(safe-area-inset-bottom))}
+footer p{margin:0}
+#ny{font-size:19px;color:var(--ink)}
+#by{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#9a8a83;padding-top:4px}
+</style>
+<button id="note" type="button" aria-live="polite"><span id="line" class="off">I crave you, from the tip of your skull to the curve of your ankles</span></button>
+<footer><p id="hint">Tap the flowers</p><p id="ny" dir="rtl"></p></footer>
+
+<script>
+{
+/* ---------- الكلام: غيّر هالأسطر مثل ما تبغى ---------- */
+const LINES=[
+ 'I crave you, from the tip of your skull to the curve of your ankles',
+ 'I crave you',
+ "You're the only one I need this year and every year after",
+ 'I love you with all my heart',
+ 'You mean everything to me'
+];
+const NEW_YEAR=new Date(2027,0,1,0,0,0);
+const $=i=>document.getElementById(i),line=$('line'),hint=$('hint'),ny=$('ny'),v=$('v'),intro=$('intro'),root=document.body;
+let at=0;
+let stage='intro';
+const go=x=>{const p=x.play();return p?p.then(()=>true,()=>false):Promise.resolve(true)};
+/* الكلام يطلع لما يكتمل البوكيه */
+function words(){if(root.classList.contains('wait')){root.classList.remove('wait','stuck');line.classList.remove('off');hint.textContent='Tap the flowers'}}
+function spin(){
+  if(stage==='spin')return;stage='spin';words();
+  v.currentTime=0;v.addEventListener('playing',()=>requestAnimationFrame(()=>{v.style.opacity=1;requestAnimationFrame(()=>{intro.style.visibility='hidden'})}),{once:true});go(v);
+}
+function start(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){spin();return}
+  go(intro).then(ok=>{if(ok)root.classList.remove('stuck');else if(stage==='intro'){root.classList.add('stuck');hint.textContent='Tap the screen'}});
+}
+setTimeout(()=>{if(stage==='intro'&&intro.readyState<3){root.classList.add('stuck');hint.textContent='One moment, the flowers are on the way'}},1200);
+intro.addEventListener('playing',()=>root.classList.remove('stuck'));
+intro.addEventListener('timeupdate',()=>{if(intro.currentTime>4.9)words()});
+intro.addEventListener('ended',spin);intro.addEventListener('error',spin);
+function next(){
+  if(root.classList.contains('wait')){start();return}
+  if(stage==='spin'&&v.paused)go(v);
+  at=(at+1)%LINES.length;line.classList.add('off');
+  setTimeout(()=>{line.textContent=LINES[at];line.classList.remove('off')},380);
+  hint.style.visibility='hidden';
+}
+$('note').addEventListener('click',next);$('stage').addEventListener('click',next);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)go(stage==='spin'?v:intro)});
+start();
+const ar=n=>String(n).padStart(2,'0').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function tick(){
+  const s=Math.floor((NEW_YEAR-new Date())/1000);
+  if(s<=0){ny.dir='ltr';ny.textContent='Happy New Year 2027';return}
+  const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
+  ny.dir='ltr';ny.textContent='Countdown to 2027: '+(d?d+(d===1?' day, ':' days, '):'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
